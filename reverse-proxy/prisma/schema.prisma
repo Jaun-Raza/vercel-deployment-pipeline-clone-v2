@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Deployment {
+  id         String           @id
+  project_id String
+  status     DeploymentStatus @default(NOT_STARTED)
+  created_at DateTime         @default(now())
+  updated_at DateTime
+  Project    Project          @relation(fields: [project_id], references: [id])
+}
+
+model Project {
+  id            String       @id
+  name          String
+  git_url       String
+  subdomain     String
+  custom_domain String?
+  created_at    DateTime     @default(now())
+  updated_at    DateTime
+  Deployment    Deployment[]
+}
+
+enum DeploymentStatus {
+  QUEUED
+  IN_PROGRESS
+  DEPLOYED
+  FAILED
+  NOT_STARTED
+}
